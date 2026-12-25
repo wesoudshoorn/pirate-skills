@@ -8,11 +8,11 @@ Built on 16 versions of battle-tested conversion copywriting rules (81/81 blind 
 
 ## What it does
 
-Three modes, each usable on its own:
+Three modes. Positioning comes first, and mock and variations build on what it saves:
 
 1. **Positioning** (`/piratepage positioning`): paste your URL. It scrapes your site, pre-fills 9 positioning questions, you confirm or refine, and it saves the result to `piratepage.json`.
-2. **Mock** (`/piratepage mock [type]`): generates a self-contained HTML landing page from that positioning and opens it in your browser.
-3. **Variations** (`/piratepage variations`): writes 5 tone options for any section in *your own codebase* and adds a picker toolbar so you can compare them live.
+2. **Mock** (`/piratepage mock [type]`): generates a landing page as a single HTML file from that positioning and opens it in your browser.
+3. **Variations** (`/piratepage variations`): writes 5 tone options for a copy section (hero, pain, features, CTA, …) in *your own codebase* and adds a picker toolbar so you can compare them live.
 
 `/piratepage` with no arguments picks the right mode: positioning first if there's no `piratepage.json` yet.
 
@@ -96,7 +96,7 @@ navbar, hero, pain, how-it-works, features-grid (5 variants including bento), fe
 
 ## Quality Self-Validation
 
-Before showing you anything, the skill runs 10 checks:
+Before showing you anything, the skill runs these checks (the 10th only in Variations mode):
 
 1. **Swap test** — Hero/CTA headlines must be specific to YOUR product
 2. **Headline scan** — Headlines tell the complete value story top-to-bottom
@@ -113,13 +113,13 @@ Competitor, Feature Tour and Use Case pages add their own page-type checks on to
 
 ## Export Formats
 
-- **HTML** — Self-contained, opens in browser, Tailwind CDN
+- **HTML** — Single file, opens in browser (loads Tailwind and Google Fonts from CDN)
 - **Markdown** — Flat, paste into v0/Cursor/any AI coding tool
 - **JSON** — Structured section data for programmatic use
 
 ## Competitive Mode
 
-Paste a competitor's URL and the skill generates a page that specifically counters their positioning. Not by attacking them, but by making your product the obvious choice for someone who already considered the competitor.
+Mention a competitor's URL while building any page type other than Competitor (which has its own "Product vs X" template), and the skill generates a page that specifically counters their positioning. Not by attacking them, but by making your product the obvious choice for someone who already considered the competitor.
 
 ## Built from PiratePage
 
