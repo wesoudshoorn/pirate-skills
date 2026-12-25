@@ -6,13 +6,16 @@ SKILL_DIR="$SKILLS_ROOT/piratepage"
 GALLERY_DIR="$SKILLS_ROOT/piratepage-gallery"
 REPO_URL="https://github.com/wesoudshoorn/pirate-skills"
 
-# Determine source: if this script lives inside the skill directory already,
-# use local copy. Otherwise clone from GitHub.
-# (Under `curl | bash`, BASH_SOURCE is empty and SCRIPT_DIR is the cwd.)
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" && pwd)"
+# Determine source: when run as a file from a repo checkout, install that
+# checkout. Under `curl | bash` (BASH_SOURCE is empty), or when run from the
+# install target itself (e.g. a git-clone install), download from GitHub.
 USE_LOCAL=false
-if [ -f "$SCRIPT_DIR/SKILL.md" ] && [ -f "$SCRIPT_DIR/GALLERY.md" ]; then
-  USE_LOCAL=true
+if [ -n "${BASH_SOURCE[0]:-}" ] && [ -f "${BASH_SOURCE[0]}" ]; then
+  SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+  if [ -f "$SCRIPT_DIR/SKILL.md" ] && [ -f "$SCRIPT_DIR/GALLERY.md" ] &&
+     [ "$SCRIPT_DIR" != "$(cd "$SKILL_DIR" 2>/dev/null && pwd -P)" ]; then
+    USE_LOCAL=true
+  fi
 fi
 
 # Check if already installed

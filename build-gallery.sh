@@ -9,7 +9,7 @@ OUT="$SCRIPT_DIR/gallery.html"
 
 # Section order and labels (matching the PiratePage product sidebar)
 declare -a SECTION_KEYS=(
-  hero features-grid features-list social-proof testimonials pricing faq cta
+  navbar hero features-grid features-list social-proof testimonials pricing faq cta
   stats text-block pain how-it-works results comparison-table showcase
   news code-sample founder-story statement screenshot
 )
@@ -17,6 +17,7 @@ declare -a SECTION_KEYS=(
 # script runs on macOS's stock /bin/bash 3.2 (no `declare -A` before bash 4).
 section_label() {
   case "$1" in
+    navbar) echo "Navbar" ;;
     hero) echo "Hero" ;;
     features-grid) echo "Features Grid" ;;
     features-list) echo "Features List" ;;
@@ -47,6 +48,14 @@ section_label() {
 fill_example_content() {
   sed \
     -e 's/{eyebrow}/Used by 2,000+ teams/g' \
+    -e 's/{productName}/Acme/g' \
+    -e 's/{navLinks\[0\]\.text}/Features/g' \
+    -e 's/{navLinks\[1\]\.text}/Pricing/g' \
+    -e 's/{navLinks\[2\]\.text}/Customers/g' \
+    -e 's/{navLinks\[3\]\.text}/Docs/g' \
+    -e 's/{navLinks\[[0-9]\]\.href}/#/g' \
+    -e 's/{ctaButton\.text}/Start free/g' \
+    -e 's/{ctaButton\.href}/#/g' \
     -e 's/{pill}/Just launched v2.0/g' \
     -e 's/{headline}/Ship your landing page in minutes, not months/g' \
     -e 's/{subheadline}/Stop overthinking your homepage. Get a conversion-ready page with real copy, not lorem ipsum./g' \
