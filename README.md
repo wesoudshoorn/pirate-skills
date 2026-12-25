@@ -25,7 +25,11 @@ Or manually:
 
 ```bash
 git clone https://github.com/wesoudshoorn/pirate-skills.git ~/.claude/skills/piratepage
+mkdir -p ~/.claude/skills/piratepage-gallery
+ln -s ~/.claude/skills/piratepage/GALLERY.md ~/.claude/skills/piratepage-gallery/SKILL.md
 ```
+
+To update, run the install one-liner again.
 
 ## Usage
 

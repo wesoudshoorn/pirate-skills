@@ -1,14 +1,17 @@
 #!/bin/bash
 set -e
 
-SKILL_DIR="$HOME/.claude/skills/piratepage"
+SKILLS_ROOT="$HOME/.claude/skills"
+SKILL_DIR="$SKILLS_ROOT/piratepage"
+GALLERY_DIR="$SKILLS_ROOT/piratepage-gallery"
 REPO_URL="https://github.com/wesoudshoorn/pirate-skills"
 
 # Determine source: if this script lives inside the skill directory already,
 # use local copy. Otherwise clone from GitHub.
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# (Under `curl | bash`, BASH_SOURCE is empty and SCRIPT_DIR is the cwd.)
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" && pwd)"
 USE_LOCAL=false
-if [ -f "$SCRIPT_DIR/SKILL.md" ]; then
+if [ -f "$SCRIPT_DIR/SKILL.md" ] && [ -f "$SCRIPT_DIR/GALLERY.md" ]; then
   USE_LOCAL=true
 fi
 
@@ -16,7 +19,16 @@ fi
 if [ -d "$SKILL_DIR" ]; then
   echo "PiratePage skill is already installed at $SKILL_DIR"
   echo ""
-  read -r -p "Update it now? [y/N] " confirm
+  # Under `curl | bash`, stdin is the script itself, so read the answer from
+  # the terminal. With no terminal at all (CI, scripts), re-running the
+  # installer means "update".
+  if [ -t 0 ]; then
+    read -r -p "Update it now? [y/N] " confirm
+  elif { : </dev/tty; } 2>/dev/null; then
+    read -r -p "Update it now? [y/N] " confirm </dev/tty
+  else
+    confirm=y
+  fi
   if [[ "$confirm" != "y" && "$confirm" != "Y" ]]; then
     echo "Nothing changed."
     exit 0
@@ -25,44 +37,55 @@ if [ -d "$SKILL_DIR" ]; then
   echo ""
 fi
 
-mkdir -p "$SKILL_DIR/references"
-
 if [ "$USE_LOCAL" = true ]; then
-  # Running from inside the repo — copy files directly
-  echo "Installing from local source: $SCRIPT_DIR"
-  cp "$SCRIPT_DIR/SKILL.md" "$SKILL_DIR/SKILL.md"
-  cp "$SCRIPT_DIR/references/"*.html "$SKILL_DIR/references/"
+  SRC="$SCRIPT_DIR"
+  echo "Installing from local source: $SRC"
 else
-  # Clone from GitHub into a temp directory and copy
   echo "Downloading from $REPO_URL ..."
-  TMP_DIR="$(mktemp -d)"
-  trap 'rm -rf "$TMP_DIR"' EXIT
-
   if ! command -v git &>/dev/null; then
     echo "Error: git is required but not found. Install git and try again."
     exit 1
   fi
-
+  TMP_DIR="$(mktemp -d)"
+  trap 'rm -rf "$TMP_DIR"' EXIT
   git clone --depth 1 --quiet "$REPO_URL" "$TMP_DIR/skill"
-
-  if [ ! -f "$TMP_DIR/skill/SKILL.md" ]; then
-    echo "Error: download succeeded but SKILL.md not found. The repo structure may have changed."
-    exit 1
-  fi
-
-  cp "$TMP_DIR/skill/SKILL.md" "$SKILL_DIR/SKILL.md"
-  cp "$TMP_DIR/skill/references/"*.html "$SKILL_DIR/references/"
+  SRC="$TMP_DIR/skill"
 fi
 
-# Verify the install
-FILE_COUNT=$(ls "$SKILL_DIR/references/"*.html 2>/dev/null | wc -l | tr -d ' ')
+# Every file the skill reads at runtime. Fail loudly if one is missing rather
+# than installing a half-working skill.
+FILES="SKILL.md GALLERY.md build-gallery.sh piratepage-picker.js VERSION CHANGELOG.md"
+for f in $FILES references/visual-upgrade.md; do
+  if [ ! -f "$SRC/$f" ]; then
+    echo "Error: $f not found in $SRC. The repo structure may have changed."
+    exit 1
+  fi
+done
 
-echo "Done. Installed $FILE_COUNT reference files to $SKILL_DIR"
+mkdir -p "$SKILL_DIR/references" "$GALLERY_DIR"
+for f in $FILES; do
+  cp "$SRC/$f" "$SKILL_DIR/$f"
+done
+chmod +x "$SKILL_DIR/build-gallery.sh"
+cp "$SRC/references/"*.html "$SRC/references/"*.md "$SKILL_DIR/references/"
+
+# /piratepage-gallery is its own skill: Claude Code only discovers SKILL.md
+# files, so register GALLERY.md under its own directory. It finds
+# build-gallery.sh via the copy in $SKILL_DIR.
+cp "$SRC/GALLERY.md" "$GALLERY_DIR/SKILL.md"
+
+# Verify the install
+FILE_COUNT=$(ls "$SKILL_DIR/references/" 2>/dev/null | wc -l | tr -d ' ')
+
+echo "Done. Installed PiratePage $(cat "$SKILL_DIR/VERSION") with $FILE_COUNT reference files to $SKILL_DIR"
 echo ""
 echo "Usage:"
-echo "  Type /piratepage in Claude Code to start generating a landing page."
+echo "  /piratepage           Generate a landing page"
+echo "  /piratepage-gallery   Browse all section types visually"
 echo ""
 echo "What's included:"
-echo "  SKILL.md          — Skill instructions (read automatically by Claude Code)"
-echo "  references/       — HTML patterns for all section types"
+echo "  SKILL.md              Skill instructions (read automatically by Claude Code)"
+echo "  references/           HTML patterns for all section types + visual upgrade system"
+echo "  piratepage-picker.js  Variation picker (inline fallback when a CSP blocks the CDN)"
+echo "  build-gallery.sh      Builds the section gallery"
 echo ""
