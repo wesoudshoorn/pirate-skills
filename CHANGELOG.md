@@ -7,7 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- Picker script loads from jsDelivr (`@latest`) instead of being inlined into the user's page (#16)
+- Picker toolbar is sticky within its section and can be dragged by a grip handle (#19)
+
+### Added
+- CSP fallback: if the page's Content Security Policy blocks jsDelivr, inline `piratepage-picker.js` instead (#18)
+
 ### Fixed
+- README described the Variations Browser removed in 0.9.0 and listed 5 page types instead of 8
+- `SKILL.md` frontmatter version said 0.9.0 while `VERSION` said 0.9.1
 - Install script now copies every file the skill reads at runtime: `references/visual-upgrade.md` (Visual Upgrade), `piratepage-picker.js` (CSP fallback), `GALLERY.md` and `build-gallery.sh`. Previously only `SKILL.md` and `references/*.html` were installed.
 - `/piratepage-gallery` is now registered as its own skill (`~/.claude/skills/piratepage-gallery/SKILL.md`); before, Claude Code never discovered it.
 - Re-running `curl ... | bash` now updates an existing install. The update prompt read its answer from the piped script and always exited with "Nothing changed".
