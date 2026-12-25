@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Install script now copies every file the skill reads at runtime: `references/visual-upgrade.md` (Visual Upgrade), `piratepage-picker.js` (CSP fallback), `GALLERY.md` and `build-gallery.sh`. Previously only `SKILL.md` and `references/*.html` were installed.
 - `/piratepage-gallery` is now registered as its own skill (`~/.claude/skills/piratepage-gallery/SKILL.md`); before, Claude Code never discovered it.
 - Re-running `curl ... | bash` now updates an existing install. The update prompt read its answer from the piped script and always exited with "Nothing changed".
+- Section gallery now includes the navbar section (21 of 21 types; it showed 20)
 - `build-gallery.sh` runs on macOS's stock bash 3.2 (it used a bash 4 associative array and failed with `hero: unbound variable`).
 
 ## [0.9.1] - 2026-04-16
