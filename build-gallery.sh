@@ -9,32 +9,38 @@ OUT="$SCRIPT_DIR/gallery.html"
 
 # Section order and labels (matching the PiratePage product sidebar)
 declare -a SECTION_KEYS=(
-  hero features-grid features-list social-proof testimonials pricing faq cta
+  navbar hero features-grid features-list social-proof testimonials pricing faq cta
   stats text-block pain how-it-works results comparison-table showcase
   news code-sample founder-story statement screenshot
 )
-declare -A SECTION_LABELS=(
-  [hero]="Hero"
-  [features-grid]="Features Grid"
-  [features-list]="Features List"
-  [social-proof]="Social Proof"
-  [testimonials]="Testimonials"
-  [pricing]="Pricing"
-  [faq]="FAQ"
-  [cta]="Call to Action"
-  [stats]="Stats"
-  [text-block]="Text Block"
-  [pain]="Pain / Problem"
-  [how-it-works]="How It Works"
-  [results]="Results"
-  [comparison-table]="Comparison Table"
-  [showcase]="Showcase"
-  [news]="News & Updates"
-  [code-sample]="Code Sample"
-  [founder-story]="Founder Story"
-  [statement]="Statement"
-  [screenshot]="Screenshot"
-)
+# Section labels. A case function rather than an associative array so the
+# script runs on macOS's stock /bin/bash 3.2 (no `declare -A` before bash 4).
+section_label() {
+  case "$1" in
+    navbar) echo "Navbar" ;;
+    hero) echo "Hero" ;;
+    features-grid) echo "Features Grid" ;;
+    features-list) echo "Features List" ;;
+    social-proof) echo "Social Proof" ;;
+    testimonials) echo "Testimonials" ;;
+    pricing) echo "Pricing" ;;
+    faq) echo "FAQ" ;;
+    cta) echo "Call to Action" ;;
+    stats) echo "Stats" ;;
+    text-block) echo "Text Block" ;;
+    pain) echo "Pain / Problem" ;;
+    how-it-works) echo "How It Works" ;;
+    results) echo "Results" ;;
+    comparison-table) echo "Comparison Table" ;;
+    showcase) echo "Showcase" ;;
+    news) echo "News & Updates" ;;
+    code-sample) echo "Code Sample" ;;
+    founder-story) echo "Founder Story" ;;
+    statement) echo "Statement" ;;
+    screenshot) echo "Screenshot" ;;
+    *) echo "$1" ;;
+  esac
+}
 
 # ────────────────────────────────────────────────
 # Replace {placeholder} tokens with example content
@@ -42,6 +48,14 @@ declare -A SECTION_LABELS=(
 fill_example_content() {
   sed \
     -e 's/{eyebrow}/Used by 2,000+ teams/g' \
+    -e 's/{productName}/Acme/g' \
+    -e 's/{navLinks\[0\]\.text}/Features/g' \
+    -e 's/{navLinks\[1\]\.text}/Pricing/g' \
+    -e 's/{navLinks\[2\]\.text}/Customers/g' \
+    -e 's/{navLinks\[3\]\.text}/Docs/g' \
+    -e 's/{navLinks\[[0-9]\]\.href}/#/g' \
+    -e 's/{ctaButton\.text}/Start free/g' \
+    -e 's/{ctaButton\.href}/#/g' \
     -e 's/{pill}/Just launched v2.0/g' \
     -e 's/{headline}/Ship your landing page in minutes, not months/g' \
     -e 's/{subheadline}/Stop overthinking your homepage. Get a conversion-ready page with real copy, not lorem ipsum./g' \
@@ -324,7 +338,7 @@ extract_templates() {
 build_sections_js() {
   echo "    const SECTIONS = ["
   for key in "${SECTION_KEYS[@]}"; do
-    echo "      { key: '${key}', label: '${SECTION_LABELS[$key]}' },"
+    echo "      { key: '${key}', label: '$(section_label "$key")' },"
   done
   echo "    ];"
 }
