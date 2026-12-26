@@ -1,6 +1,6 @@
 ---
 name: piratepage
-version: 0.9.0
+version: 0.9.1
 description: |
   Generate landing pages with conversion copywriting expertise.
   Three modes: positioning (product knowledge), mock (page generation), variations (tone options in your codebase).
